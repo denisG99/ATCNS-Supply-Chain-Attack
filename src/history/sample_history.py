@@ -60,5 +60,7 @@ if __name__ == "__main__":
             json.dump(package_history, open(f"{HISTORY_OUTPUT_DIR}/{FILE_NAME}", "w"), indent=4)
             continue
 
+        pkg_count += 1
+
     json.dump(package_history, open(f"{HISTORY_OUTPUT_DIR}/{FILE_NAME}", "w"), indent=4)
     shutil.rmtree("./tmp", ignore_errors=True)
