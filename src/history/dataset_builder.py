@@ -2,6 +2,7 @@ import pandas as pd
 import json
 
 OUTPUT_DIR = "../../data/history/dataset"
+SAVE_FREQUENCY = 3
 
 def normalize_track_suffixes(track) -> tuple|str:
     """
@@ -37,9 +38,15 @@ if __name__ == '__main__':
         'line_tracking' : []
     }
 
-    for pkg in input_data.keys():
+    pkg_count = 0
+    start_index = 0#list(input_data.keys()).index("nionswift-io")
+
+    for pkg in [e for e in list(input_data.keys())[start_index : ]]:
+        print(pkg)
+
         if  input_data[pkg] == {}:
             # skip empty analysis for package
+            pkg_count += 1
             continue
 
         for file in input_data[pkg]["files"].keys():
@@ -73,8 +80,6 @@ if __name__ == '__main__':
 
                 # handling removal
                 if len(commit_data["what_remove"]) > 0:
-                    #mask = data['package'] == pkg and data['file'] == file and data[...]
-
                     for name, track in commit_data["what_remove"].items():
                         mask = ( (aux_df['package'] == pkg) &
                                  (aux_df['file'] == file) &
@@ -88,5 +93,11 @@ if __name__ == '__main__':
                 data = aux_df.to_dict('list')
                 del aux_df
 
-    # save dataset, we need to remove duplicates, because during the rearrangemet of the data into dataframe, scripts introduce some duplicates
-    pd.DataFrame(data).drop_duplicates().to_csv(f"{OUTPUT_DIR}/test.csv", index=False)
+        pkg_count += 1
+
+        if pkg_count % SAVE_FREQUENCY == 0:
+            # save dataset, we need to remove duplicates, because during the rearrangement of the data into dataframe, scripts introduce some duplicates
+            pd.DataFrame(data).drop_duplicates().to_csv(f"{OUTPUT_DIR}/test{pkg_count}.csv", index=False)
+
+    # save dataset, we need to remove duplicates, because during the rearrangement of the data into dataframe, scripts introduce some duplicates
+    pd.DataFrame(data).drop_duplicates().to_csv(f"{OUTPUT_DIR}/test{pkg_count}.csv", index=False)
